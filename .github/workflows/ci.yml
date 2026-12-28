@@ -1,0 +1,90 @@
+# Runs on every push and pull request: install exactly what package-lock.json says, run both test
+# suites, and check dependencies for known vulnerabilities. No secrets are needed: the tests use
+# fake config (testSupport/setupEnv.js) and a throwaway in-memory MongoDB, never Atlas.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read # the workflow can read the code and nothing else
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true # a newer push replaces a run that is still going
+
+defaults:
+  run:
+    working-directory: server
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        node: [20, 22] # the engines range in package.json starts at 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install (exactly the locked versions)
+        run: npm ci
+
+      # The in-memory MongoDB binary is ~800 MB on first download; keep it between runs.
+      - name: Cache the MongoDB test binary
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('server/package-lock.json') }}
+          restore-keys: mongodb-binaries-${{ runner.os }}-
+
+      - name: Unit tests (no database)
+        run: npm run test:unit
+
+      - name: Flow tests (real MongoDB, in memory)
+        run: npm run test:flow
+        env:
+          MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/.cache/mongodb-binaries
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - name: Known vulnerabilities in production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - name: Client tests
+        run: npm test
+      - name: Production build (fails on any import or syntax error)
+        run: npm run build
+      - name: Known vulnerabilities in production dependencies
+        run: npm audit --omit=dev --audit-level=high

@@ -1,0 +1,46 @@
+{
+  "name": "prepboard-server",
+  "version": "0.1.0",
+  "description": "PrepBoard API",
+  "main": "src/server.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1",
+    "start": "node src/server.js",
+    "seed": "node scripts/seed.js",
+    "seed:clear": "node scripts/seed.js --clear",
+    "dev": "node --watch src/server.js",
+    "dev:local": "node scripts/dev-local.js",
+    "test:unit": "node --test test/foundation.test.js test/auth.unit.test.js test/posts.unit.test.js test/posts.http.test.js test/posts.service.test.js test/comments.unit.test.js test/comments.http.test.js test/comments.service.test.js test/library.unit.test.js test/library.http.test.js test/library.service.test.js test/company.unit.test.js test/company.http.test.js test/company.service.test.js test/notification.unit.test.js test/moderation.unit.test.js test/notification.http.test.js test/notification.service.test.js test/moderation.http.test.js test/moderation.service.test.js test/limiter.test.js test/seed.unit.test.js test/deploy.unit.test.js",
+    "test:flow": "node --test --test-concurrency=1 test/auth.flow.test.js test/posts.flow.test.js test/comments.flow.test.js test/library.flow.test.js test/company.flow.test.js test/notification.flow.test.js test/moderation.flow.test.js test/seed.flow.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.5",
+    "nodemailer": "^10.6.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.3.0",
+    "pino-pretty": "^13.2.0",
+    "supertest": "^7.3.2"
+  }
+}
