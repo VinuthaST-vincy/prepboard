@@ -65,6 +65,14 @@ export default function Feed({ mine = false }) {
 
   return (
     <main className="page">
+      {!mine && !filtered && page === 1 && (
+        <section className="hero" aria-label="Welcome">
+          <p className="hero-title">Crack your campus interview with your seniors’ real experiences</p>
+          <p className="hero-sub">Rounds, questions and tips shared by RVCE MCA students, company by company.</p>
+          <Link to="/companies" className="btn btn-inline">Browse companies</Link>
+          <Link to="/questions" className="btn btn-inline btn-ghost">Question bank</Link>
+        </section>
+      )}
       <div className="page-head">
         <h1>{title}</h1>
         <Link to="/posts/new" className="btn btn-primary btn-inline">Write a post</Link>
